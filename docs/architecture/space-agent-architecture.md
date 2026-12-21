@@ -2,7 +2,7 @@
 
 A lean [arc42](https://arc42.org)-style description of the Space-Themed AI Agent, with [C4](https://c4model.com) diagrams (Mermaid) and decision records ([ADRs](#9-architecture-decisions)) kept per repository. Sections that would have been empty are left out.
 
-Status: written 2026-11-01 from the architecture working notes; updated 2026-11-16 for ADR 0014 (pull request review). Product scope lives in the product requirements, vision brief and test plan, not here.
+Status: written 2026-11-01 from the architecture working notes; updated 2026-11-16 for ADR 0014 (pull request review), 2026-11-21 for index ADR 0006 (strict paging) 2026-11-25 for index ADR 0007 (entries, cleaning rules, defences and a configuration file) and 2026-12-04 for index ADR 0008 (whole-sentence chunks, token counting). Product scope lives in the product requirements, vision brief and test plan, not here.
 
 ## 1. Introduction and goals
 
@@ -152,7 +152,7 @@ sequenceDiagram
 
 ## 8. Cross-cutting concepts
 
-- **Configuration.** `MAX_ROUNDS` (start 3), `MAX_COMPOSE_RETURNS` (1), per-node model names, timeouts, token caps, the agent deadline (about 90 s), the MCP service address. No infrastructure restriction lives in code.
+- **Configuration.** `MAX_ROUNDS` (start 3), `MAX_COMPOSE_RETURNS` (1), per-node model names, timeouts, token caps, the agent deadline (about 90 s), the MCP service address. No infrastructure restriction lives in code. The index builder keeps its stable settings (the missing-day limit, the chunk limits and the embedding-model pins) in `config/builder.toml` in the index repo, so every change has a git history; options that change from run to run, such as the start date, stay on its command line ([index ADR 0007](index/adr/0007-entries-cleaning-defences-and-config-file.md), [index ADR 0008](index/adr/0008-whole-sentence-chunks-and-token-counting.md)).
 - **Secrets.** GitHub secrets for CI; the host's secret store at runtime; separate keys for the app and the NASA service. The review workflow holds no key: it logs in keyless through a federation rule ([ADR 0014](app/adr/0014-keyless-pull-request-review.md)). No secret in an image, a layer or a public document.
 - **Observability.** One structured JSON line per question from the finish step to the platform log: request id, time, call kind, question text (length-capped), outcome and decline reason, deadline-hit flag, rounds, compose returns, failed validation checks, tool calls (name, status, duration), models (name, tokens, duration), totals (duration, estimated cost), and returned entry ids only (no archive text).
 - **Testing.** Deterministic tests with fake tools and fake models (including a tool and a model that never answer, and oversized or adversarial strings). Layout maths of the illustrations as pure, unit-tested functions. Manual checks for illustration layout and usability, including a real phone.
@@ -184,11 +184,14 @@ Numbered in the order decided, per repo; never renumbered. A superseded decision
 | mcp | [0002](mcp/adr/0002-index-and-model-baked-into-image.md) | Index and model baked into the image | Delivery |
 | mcp | [0003](mcp/adr/0003-tools-return-data-only.md) | Tools return data only (exclusion list and extra-result rule superseded by 0004) | Agent |
 | mcp | [0004](mcp/adr/0004-archive-search-and-lookup-by-id.md) | Archive search returns a ranked list; lookup tool by id | Agent |
-| index | [0001](index/adr/0001-private-index-repo-with-manifest-and-release.md) | Private index repo, manifest, validated release | Delivery |
+| index | [0001](index/adr/0001-private-index-repo-with-manifest-and-release.md) | Private index repo, manifest, validated release (the chunk overlap phrase superseded by 0008) | Delivery |
 | index | [0002](index/adr/0002-multi-qa-minilm-embedding-model.md) | Embedding model `multi-qa-MiniLM-L6-cos-v1` | Retrieval |
-| index | [0003](index/adr/0003-chunk-only-long-entries.md) | Split only long entries into overlapping chunks | Retrieval |
-| index | [0004](index/adr/0004-archive-source-nasa-science-endpoint.md) | Archive source: NASA Science `apod-basic` endpoint, no key | Data source |
-| index | [0005](index/adr/0005-builder-fetch-rules-and-defences.md) | Builder: full rebuild, paged fetch, images only, fail loudly | Data source |
+| index | [0003](index/adr/0003-chunk-only-long-entries.md) | Split only long entries into chunks (chunk size and overlap rules superseded by 0008) | Retrieval |
+| index | [0004](index/adr/0004-archive-source-nasa-science-endpoint.md) | Archive source: NASA Science `apod-basic` endpoint, no key (teaser rule superseded by 0007) | Data source |
+| index | [0005](index/adr/0005-builder-fetch-rules-and-defences.md) | Builder: full rebuild, paged fetch, images only, fail loudly (window, stop conditions and cache superseded by 0006; placeholder-title and "near today" defences superseded by 0007) | Data source |
+| index | [0006](index/adr/0006-strict-paging-start-date-and-snapshot-cache.md) | Strict paging to an explicit start date; snapshot cache for development | Data source |
+| index | [0007](index/adr/0007-entries-cleaning-defences-and-config-file.md) | Entries, cleaning rules, defences, and a configuration file | Data source |
+| index | [0008](index/adr/0008-whole-sentence-chunks-and-token-counting.md) | Whole-sentence chunks, token counting with the pinned tokenizer, chunk statistics | Retrieval |
 
 ## 10. Quality requirements
 
@@ -207,6 +210,8 @@ Numbered in the order decided, per repo; never renumbered. A superseded decision
 - A never-yielding loop in our own code would burn CPU until the instance ends; bounded by the single small instance ([ADR 0012](app/adr/0012-bounded-loops-deadline-and-cost-guards.md)).
 - The real IAP session lifetime and the exact response at expiry are unconfirmed; both forms are handled.
 - Abandoned-tab billing did not appear in the React spike but is still to be confirmed with the next billing report.
+- The index build fails when NASA publishes a new entry while it runs, because paging is strict ([index ADR 0006](index/adr/0006-strict-paging-start-date-and-snapshot-cache.md)). Scheduled builds run far from 00:05 US Eastern; a manual or push-triggered run that meets a new entry is repeated by hand.
+- The index keeps the "Tomorrow's picture:" teaser at the end of some archive explanations for now; it may add noise to archive search, and the evals decide whether to remove it ([index ADR 0007](index/adr/0007-entries-cleaning-defences-and-config-file.md)).
 - The pull request review's budget and turn limits have not yet stopped a real run, and whether the allowed comment command could place an environment value into a comment is unverified; the workspace spend limit is the hard stop ([ADR 0014](app/adr/0014-keyless-pull-request-review.md)).
 
 **Open items**
@@ -215,6 +220,8 @@ Numbered in the order decided, per repo; never renumbered. A superseded decision
 - Per-node model assignment (starts as a small model for decide and a mid-tier model for compose; the evals tune it).
 - The relevance cut-off that decides which archive matches are kept, and the number of entries held in reserve for Show more.
 - Whether the archive explanation text is fetched live instead of baked into the index.
+- Which sequence limit the embedding step applies: the model's files say 512, the tokenizer file shipped with it truncates at 250 (settled when the embedding step is built, [index ADR 0008](index/adr/0008-whole-sentence-chunks-and-token-counting.md)).
+- How the agent is told what the markers `(raised-start)` and `(raised-end)` mean in archive explanations, and whether the one TIFF image in the archive displays in the app ([index ADR 0007](index/adr/0007-entries-cleaning-defences-and-config-file.md)).
 - Model SDK timeout and retry options; provider billing behaviour on dropped requests.
 - Image size and build time of the MCP image; re-measured cold starts with the real app; a real phone and Safari check.
 - A runbook for the one-time cloud settings, written when the first pipeline is built.

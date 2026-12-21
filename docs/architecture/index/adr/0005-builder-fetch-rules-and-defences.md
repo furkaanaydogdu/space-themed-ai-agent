@@ -1,9 +1,15 @@
 # ADR 0005: Builder design: full rebuild, paged fetch, images only, fail loudly
 
-- Status: Accepted
+- Status: Accepted; superseded in part by [Index ADR 0006](0006-strict-paging-start-date-and-snapshot-cache.md) (2026-11-19) and [Index ADR 0007](0007-entries-cleaning-defences-and-config-file.md) (2026-11-24)
 - Date: 2026-11-05
 - Repo: index
-- Related: [Index ADR 0001](0001-private-index-repo-with-manifest-and-release.md), [Index ADR 0003](0003-chunk-only-long-entries.md), [Index ADR 0004](0004-archive-source-nasa-science-endpoint.md)
+- Related: [Index ADR 0001](0001-private-index-repo-with-manifest-and-release.md), [Index ADR 0003](0003-chunk-only-long-entries.md), [Index ADR 0004](0004-archive-source-nasa-science-endpoint.md), [Index ADR 0006](0006-strict-paging-start-date-and-snapshot-cache.md)
+
+> ADR 0006 replaces the window of N years, the stop conditions other than the cutoff, the removal of duplicate dates, and the raw cache rule, and it answers the open item on the maximum page size. Its section "What this replaces in ADR 0005" lists the exact sentences.
+>
+> ADR 0007 drops the placeholder-title defence, its statistics line and the validator's placeholder check, replaces "near today" with a count of missing days set in a configuration file, limits the schema check to image records, and replaces the log of the first record with a shape-only line. Its section "What this replaces in ADR 0005" lists the exact sentences.
+>
+> The text below is kept as it was decided.
 
 ## Context
 The source (Index ADR 0004) has no uptime promise, no quota, and a response shape that real data does not always follow. Its failures can also be silent: the legacy endpoint answered every request with valid-looking placeholders, and only inspecting raw records revealed the cause. Two throwaway measurement scripts established the fetch approach below on two and ten years of data (the ten-year run returned 3,649 records for a 3,652-day span). Splitting failed windows in half had helped a little earlier, but could not fix bad data.

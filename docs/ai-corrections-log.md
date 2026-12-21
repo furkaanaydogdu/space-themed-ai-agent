@@ -1,22 +1,29 @@
 # AI corrections log
 
-A short record of the times the AI coding assistant got something wrong and a human caught it. One entry per mistake, newest at the bottom. The log is written by the developer, not by the assistant.
+A record of moments when AI-generated code, rules or documents were wrong, incomplete or poorly justified during development, and how the mistake was found. It is blameless: entries describe the work product and the process, not people. Its purpose is to show where AI assistance needs a human check, and to turn each mistake into a rule.
 
-Why keep it: it shows where human review made a difference, and it feeds the rules in `AGENTS.md`.
+The AI coding assistant reads this file at the start of each step (the step brief names it on its "Read first" line). A lesson that proves general is promoted to a one-line rule in `AGENTS.md`.
 
-## Entry template
+## How to add an entry
 
-Copy this block, fill it in, and add it under "Entries".
+The AI coding assistant lists the corrections of a step in its step summary; the developer decides which ones enter this log. Add one entry per distinct mistake, newest step last. Only mistakes made by the AI coding assistant during development and caught in review, tests or CI belong here; mistakes found while planning in conversation do not. Do not include secrets, personal data or archive text. Use this template:
 
 ```
-### YYYY-MM-DD, Step <id>: <short title>
-- **What the assistant did:**
-- **What was wrong:**
-- **How it was caught:** (diff reading, a test, the checks, CI, the review comment, running it)
-- **Fix:**
-- **Rule or lesson:** (a line added to AGENTS.md, a new test, or "none")
+### C-NNN: Short title
+- **Step and area:** <plan step>, <part of the system>
+- **What the AI did:** <the proposal or output, as it was>
+- **What was wrong:** <why it was wrong, with evidence>
+- **Caught by:** <who>, at <stage: design review, local review, tests, CI, pull request review, deployment>
+- **Root cause:** <one line; category: unverified assumption, symptom fixed instead of cause, tolerance instead of failing, stale constant, missed edge case, lifecycle gap, other>
+- **Fix:** <what changed, with a link to the ADR or commit>
+- **Lesson:** <the rule to apply next time>
 ```
+
+## Index
+
+| ID | Step | Summary | Caught by | Stage |
+|---|---|---|---|---|
 
 ## Entries
 
-(none yet)
+No entries yet.
