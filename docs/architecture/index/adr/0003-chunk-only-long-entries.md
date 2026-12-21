@@ -1,6 +1,6 @@
 # ADR 0003: Split only long entries into overlapping chunks; keep one stored text per entry
 
-- Status: Accepted
+- Status: Accepted; superseded in part by [Index ADR 0008](0008-whole-sentence-chunks-and-token-counting.md) (2026-12-03), which replaces the chunk size and overlap rules
 - Date: 2026-11-04 (written down; based on a token-length test of the embedding step)
 - Repo: index
 - Related: [Index ADR 0001](0001-private-index-repo-with-manifest-and-release.md), [Index ADR 0002](0002-multi-qa-minilm-embedding-model.md), [MCP ADR 0002](../../mcp/adr/0002-index-and-model-baked-into-image.md)

@@ -13,8 +13,8 @@ One checklist for all three repositories. Tick a step only after it is merged an
 
 ## Phase 1: Index repository
 
-- [ ] 1.1 Fetch the archive by date range
-- [ ] 1.2 Chunker
+- [x] 1.1 Fetch the archive by date range
+- [x] 1.2 Chunker
 - [ ] 1.3 Embeddings, index and manifest
 - [ ] 1.4 Validate script
 - [ ] 1.5 Publish workflow

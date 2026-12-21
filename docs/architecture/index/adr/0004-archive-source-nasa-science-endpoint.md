@@ -1,6 +1,6 @@
 # ADR 0004: Read the archive from the NASA Science `apod-basic` endpoint, not the legacy API
 
-- Status: Accepted
+- Status: Accepted; superseded in part by [Index ADR 0007](0007-entries-cleaning-defences-and-config-file.md) (2026-11-24), which keeps the teaser for now and extends the cleaning rules
 - Date: 2026-11-05
 - Repo: index
 - Related: [Index ADR 0001](0001-private-index-repo-with-manifest-and-release.md), [Index ADR 0005](0005-builder-fetch-rules-and-defences.md), [main architecture document](../../space-agent-architecture.md)

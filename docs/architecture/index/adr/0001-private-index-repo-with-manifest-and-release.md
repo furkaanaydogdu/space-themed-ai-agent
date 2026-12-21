@@ -1,6 +1,6 @@
 # ADR 0001: A separate, private index repo that publishes a validated index as a release
 
-- Status: Accepted
+- Status: Accepted; superseded in part by [Index ADR 0008](0008-whole-sentence-chunks-and-token-counting.md) (2026-12-03), which replaces the chunk overlap
 - Date: 2026-10 (privacy constraint added 2026-10-31)
 - Repo: index
 - Related: [Index ADR 0002](0002-multi-qa-minilm-embedding-model.md), [Index ADR 0003](0003-chunk-only-long-entries.md), [Index ADR 0004](0004-archive-source-nasa-science-endpoint.md), [Index ADR 0005](0005-builder-fetch-rules-and-defences.md), [MCP ADR 0002](../../mcp/adr/0002-index-and-model-baked-into-image.md), [main architecture document](../../space-agent-architecture.md)
